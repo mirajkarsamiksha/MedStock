@@ -129,6 +129,7 @@ def logout():
 def dashboard():
 
     today = date.today()
+    upcoming_limit = today + timedelta(days=30)
 
     total_medicines = Medicine.query.count()
 
@@ -150,6 +151,11 @@ def dashboard():
         Medicine.expiry_date < today
     ).count()
 
+    expiring_soon = Medicine.query.filter(
+        Medicine.expiry_date >= today,
+        Medicine.expiry_date <= upcoming_limit
+    ).count()
+
     recent_transactions = (
         StockTransaction.query
         .order_by(StockTransaction.created_at.desc())
@@ -164,6 +170,7 @@ def dashboard():
         total_inventory_value=total_inventory_value,
         low_stock_count=low_stock,
         expired_count=expired,
+        expiring_soon_count=expiring_soon,
         recent_transactions=recent_transactions
     )
 
