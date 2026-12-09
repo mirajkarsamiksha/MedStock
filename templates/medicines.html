@@ -11,6 +11,26 @@
     </a>
 </div>
 
+<form method="GET" action="{{ url_for('medicines') }}" class="row g-2 mb-3">
+    {% if search %}
+    <input type="hidden" name="search" value="{{ search }}">
+    {% endif %}
+    <div class="col-auto">
+        <label for="stock-status" class="visually-hidden">Filter by stock status</label>
+        <select id="stock-status" name="status" class="form-select">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>All stock</option>
+            <option value="low_stock" {% if status == 'low_stock' %}selected{% endif %}>Low stock</option>
+            <option value="in_stock" {% if status == 'in_stock' %}selected{% endif %}>Sufficient stock</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        {% if status != 'all' %}
+        <a href="{{ url_for('medicines', search=search) }}" class="btn btn-outline-secondary">Clear filters</a>
+        {% endif %}
+    </div>
+</form>
+
 <div class="card shadow-sm">
     <div class="card-body">
         {% if medicines %}
