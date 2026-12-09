@@ -86,6 +86,57 @@ def test_dashboard_loads_after_login(client):
     assert b"MedStock" in response.data
 
 
+def test_dashboard_counts_medicines_expiring_within_30_days(client):
+    today = date.today()
+    with app.app_context():
+        db.session.add_all([
+            Medicine(
+                name="Expires Today",
+                category="Tablet",
+                batch_number="EXP001",
+                quantity=5,
+                minimum_stock=0,
+                price=1.0,
+                expiry_date=today
+            ),
+            Medicine(
+                name="Expires In 30 Days",
+                category="Tablet",
+                batch_number="EXP030",
+                quantity=5,
+                minimum_stock=0,
+                price=1.0,
+                expiry_date=today + timedelta(days=30)
+            ),
+            Medicine(
+                name="Already Expired",
+                category="Tablet",
+                batch_number="EXPOLD",
+                quantity=5,
+                minimum_stock=0,
+                price=1.0,
+                expiry_date=today - timedelta(days=1)
+            ),
+            Medicine(
+                name="Expires In 31 Days",
+                category="Tablet",
+                batch_number="EXP031",
+                quantity=5,
+                minimum_stock=0,
+                price=1.0,
+                expiry_date=today + timedelta(days=31)
+            )
+        ])
+        db.session.commit()
+
+    login(client)
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert b"Expiring Within 30 Days" in response.data
+    assert b"<h2>2</h2>" in response.data
+
+
 def test_add_medicine(client):
     login(client)
 
