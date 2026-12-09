@@ -202,6 +202,53 @@ def test_medicine_inventory_search_form(client):
     assert b">Clear</a>" in response.data
 
 
+def test_medicine_inventory_stock_status_filter(client):
+    with app.app_context():
+        db.session.add_all([
+            Medicine(
+                name="Low Stock Medicine",
+                category="Tablet",
+                batch_number="LOW001",
+                quantity=2,
+                minimum_stock=5,
+                price=2.5,
+                expiry_date=date.today() + timedelta(days=365)
+            ),
+            Medicine(
+                name="Sufficient Stock Medicine",
+                category="Capsule",
+                batch_number="GOOD001",
+                quantity=10,
+                minimum_stock=5,
+                price=3.0,
+                expiry_date=date.today() + timedelta(days=365)
+            )
+        ])
+        db.session.commit()
+
+    login(client)
+    low_stock_response = client.get(
+        "/medicines?search=Medicine&status=low_stock"
+    )
+    in_stock_response = client.get("/medicines?status=in_stock")
+
+    assert low_stock_response.status_code == 200
+    assert b"Low Stock Medicine" in low_stock_response.data
+    assert b"Sufficient Stock Medicine" not in low_stock_response.data
+    assert in_stock_response.status_code == 200
+    assert b"Sufficient Stock Medicine" in in_stock_response.data
+    assert b"Low Stock Medicine" not in in_stock_response.data
+    assert b'name="search" value="Medicine"' in low_stock_response.data
+
+
+def test_medicine_inventory_rejects_unknown_stock_filter(client):
+    login(client)
+
+    response = client.get("/medicines?status=unknown")
+
+    assert response.status_code == 400
+
+
 def test_health_check(client):
     response = client.get("/health")
 

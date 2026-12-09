@@ -18,8 +18,16 @@
                class="form-control" placeholder="Search by medicine name or batch">
     </div>
     <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Search</button>
-        {% if search %}
+        <label for="stock-status" class="visually-hidden">Filter by stock status</label>
+        <select id="stock-status" name="status" class="form-select">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>All stock</option>
+            <option value="low_stock" {% if status == 'low_stock' %}selected{% endif %}>Low stock</option>
+            <option value="in_stock" {% if status == 'in_stock' %}selected{% endif %}>Sufficient stock</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Apply</button>
+        {% if search or status != 'all' %}
         <a href="{{ url_for('medicines') }}" class="btn btn-outline-secondary">Clear</a>
         {% endif %}
     </div>

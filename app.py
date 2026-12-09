@@ -5,7 +5,7 @@ import io
 from datetime import date, datetime, timedelta
 
 from flask import (
-    Flask, render_template, request, redirect,
+    Flask, abort, render_template, request, redirect,
     url_for, flash, jsonify, send_file
 )
 
@@ -184,6 +184,10 @@ def dashboard():
 def medicines():
 
     search = request.args.get("search", "").strip()
+    status = request.args.get("status", "all")
+
+    if status not in {"all", "low_stock", "in_stock"}:
+        abort(400)
 
     query = Medicine.query
 
@@ -193,12 +197,22 @@ def medicines():
             | Medicine.batch_number.ilike(f"%{search}%")
         )
 
+    if status == "low_stock":
+        query = query.filter(
+            Medicine.quantity <= Medicine.minimum_stock
+        )
+    elif status == "in_stock":
+        query = query.filter(
+            Medicine.quantity > Medicine.minimum_stock
+        )
+
     medicine_list = query.order_by(Medicine.name).all()
 
     return render_template(
         "medicines.html",
         medicines=medicine_list,
         search=search,
+        status=status,
         today=date.today(),
         timedelta=timedelta
     )
