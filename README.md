@@ -1,6 +1,6 @@
 # MedStock – Intelligent Medicine Inventory and Expiry Management System
 
-MedStock is a healthcare inventory management application developed using Flask and SQLite. It helps manage pharmacy products, monitor stock levels, track expiry dates, forecast medicine demand, and identify opportunities for inventory redistribution.
+MedStock is a healthcare inventory management application developed using Flask and SQLite. It helps manage and search pharmacy products, monitor stock levels, track expiry dates, forecast medicine demand, and identify opportunities for inventory redistribution.
 
 The project demonstrates the integration of DevOps practices into a web application using Git, GitHub, GitHub Actions, Docker, automated testing, monitoring, and database backup and recovery.
 

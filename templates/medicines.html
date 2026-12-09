@@ -11,6 +11,20 @@
     </a>
 </div>
 
+<form method="GET" action="{{ url_for('medicines') }}" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <label for="medicine-search" class="visually-hidden">Search medicines</label>
+        <input id="medicine-search" type="search" name="search" value="{{ search }}"
+               class="form-control" placeholder="Search by medicine name or batch">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        {% if search %}
+        <a href="{{ url_for('medicines') }}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
 <div class="card shadow-sm">
     <div class="card-body">
         {% if medicines %}

@@ -117,6 +117,40 @@ def test_add_medicine(client):
         assert medicine.quantity == 100
 
 
+def test_medicine_inventory_search_form(client):
+    with app.app_context():
+        db.session.add_all([
+            Medicine(
+                name="Searchable Paracetamol",
+                category="Tablet",
+                batch_number="SEARCH001",
+                quantity=20,
+                minimum_stock=5,
+                price=2.5,
+                expiry_date=date.today() + timedelta(days=365)
+            ),
+            Medicine(
+                name="Other Medicine",
+                category="Capsule",
+                batch_number="OTHER001",
+                quantity=10,
+                minimum_stock=2,
+                price=3.0,
+                expiry_date=date.today() + timedelta(days=365)
+            )
+        ])
+        db.session.commit()
+
+    login(client)
+    response = client.get("/medicines?search=SEARCH001")
+
+    assert response.status_code == 200
+    assert b"Searchable Paracetamol" in response.data
+    assert b"Other Medicine" not in response.data
+    assert b'value="SEARCH001"' in response.data
+    assert b">Clear</a>" in response.data
+
+
 def test_health_check(client):
     response = client.get("/health")
 
